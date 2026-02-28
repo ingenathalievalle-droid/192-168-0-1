@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>192.168.0.1</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Courier New', monospace;}
+body{background:black;color:white;overflow:hidden;}
+
+canvas{position:fixed;top:0;left:0;z-index:-2;}
+
+/* INTRO */
+#intro{
+position:fixed;
+width:100%;
+height:100vh;
+background:black;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+z-index:200;
+font-size:1.8rem;
+text-shadow:0 0 15px #3399ff;
+}
+
+/* MENU */
+.menu{
+position:fixed;
+bottom:20px;
+width:100%;
+display:flex;
+justify-content:center;
+gap:15px;
+z-index:20;
+}
+
+.menu button{
+padding:8px 16px;
+background:white;
+color:black;
+border:none;
+cursor:pointer;
+font-size:0.8rem;
+transition:0.3s;
+}
+.menu button:hover{background:#e6e6e6;}
+
+/* SECTIONS */
+.section{
+display:none;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+text-align:left;
+padding:40px;
+animation:fade 1s ease;
+}
+@keyframes fade{from{opacity:0;}to{opacity:1;}}
+
+.card{
+background:rgba(0,0,0,0.75);
+padding:60px;
+border-radius:20px;
+max-width:900px;
+border:1px solid #3399ff;
+box-shadow:0 0 30px #3399ff;
+}
+
+.card h1{
+font-size:2.2rem;
+margin-bottom:20px;
+text-shadow:0 0 10px #3399ff;
+}
+
+.card p{
+font-size:1.2rem;
+line-height:1.9;
+white-space:pre-line;
+}
+
+/* BUTTONS */
+.choice-container{
+margin-top:30px;
+display:flex;
+gap:30px;
+}
+
+.choice{
+padding:10px 20px;
+border:none;
+cursor:pointer;
+font-size:1rem;
+background:white;
+color:black;
+transition:0.3s;
+}
+.choice:hover{background:#e6e6e6;}
+
+/* OVERLAYS */
+.overlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:black;
+display:none;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+z-index:300;
+text-align:center;
+color:white;
+}
+
+.overlay h1{
+font-size:3.5rem;
+text-shadow:0 0 30px #3399ff;
+letter-spacing:3px;
+}
+
+.overlay p{
+margin-top:25px;
+font-size:1.5rem;
+}
+
+</style>
+</head>
+<body>
+
+<!-- AUDIO -->
+<audio id="bgMusic" loop autoplay>
+<source src="https://cdn.pixabay.com/audio/2022/03/15/audio_9f15e3d1c1.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="typingSound" loop>
+<source src="https://cdn.pixabay.com/audio/2022/03/15/audio_7c3e2a2c36.mp3" type="audio/mpeg">
+</audio>
+
+<div id="intro">
+<div id="introText"></div>
+</div>
+
+<canvas id="galaxy"></canvas>
+
+<!-- OVERLAY 1 -->
+<div id="overlay1" class="overlay">
+<h1>SISTEMA SINCRONIZADO</h1>
+</div>
+
+<!-- OVERLAY 2 -->
+<div id="overlay2" class="overlay">
+<h1>Feliz cumpleaños.</h1>
+<h1 style="margin-top:20px;">Tu regalito principal te espera.</h1>
+</div>
+
+<!-- OVERLAY 3 -->
+<div id="overlay3" class="overlay">
+<h1>¿Deseas volver al inicio de esta red?</h1>
+<div class="choice-container">
+<button class="choice" onclick="reiniciarRed()">Reiniciar conexión</button>
+<button class="choice" onclick="permanecerAqui()">Permanecer aquí</button>
+</div>
+</div>
+
+<!-- OVERLAY FINAL -->
+<div id="overlayFinal" class="overlay">
+<h1 id="finalMessage"></h1>
+</div>
+
+<div class="menu">
+<button onclick="showSection('inicio')">Inicio</button>
+<button onclick="showSection('conexion')">Conexión</button>
+<button onclick="showSection('marvel')">Marvel</button>
+<button onclick="showSection('extra')">Extra</button>
+<button onclick="showSection('final')">Final</button>
+</div>
+
+<!-- SECTIONS -->
+
+<div id="inicio" class="section">
+<div class="card">
+<h1>> Mi ojitos cafés</h1>
+<p id="inicioText"></p>
+</div>
+</div>
+
+<div id="conexion" class="section">
+<div class="card">
+<h1>> Arquitectura del Sistema</h1>
+<p id="conexionText"></p>
+</div>
+</div>
+
+<div id="marvel" class="section">
+<div class="card">
+<h1>> Modo Superhéroe Activado</h1>
+<p id="marvelText"></p>
+</div>
+</div>
+
+<div id="extra" class="section">
+<div class="card">
+<h1>> Base General de Datos</h1>
+<p id="extraText"></p>
+</div>
+</div>
+
+<div id="final" class="section">
+<div class="card">
+<h1>> Última consulta</h1>
+<p id="finalText"></p>
+<div class="choice-container">
+<button class="choice" onclick="accepted()">Sí</button>
+<button id="no" class="choice" onclick="shrinkNo()">No</button>
+</div>
+</div>
+</div>
+
+<script>
+
+/* TEXT CONTENT */
+const texts={
+inicio:`Sé que no celebras tu cumpleaños,
+pero para mí tu día siempre será especial.
+
+Espero que cumplas cada meta que te propongas.
+Verás que con Fe lo podrás lograr.
+
+Permíteme ser alguien en tu vida,
+no para apresurar nada,
+sino para crecer contigo.`,
+conexion:`No todas las conexiones son casualidad.
+
+Algunas simplemente se configuran
+en el momento correcto.`,
+marvel:`Nivel de poder: 3000
+
+No necesito un Avenger.
+Pero si luchas por crecer,
+lucho contigo.
+
+Stronger Together.`,
+extra:`"El amor es paciente, es bondadoso.
+Todo lo disculpa, todo lo cree,
+todo lo espera, todo lo soporta."
+
+— 1 Corintios 13:4-7
+Sin prisa, solo a los tiempos de Diosito 🤍`,
+final:`Si tú dices que soy tu 192.168.0.1...
+
+¿aceptarías ser mi localhost?`
+};
+
+function typeWriter(id,text,speed=60){
+const el=document.getElementById(id);
+el.innerHTML="";
+let i=0;
+document.getElementById("typingSound").play();
+function typing(){
+if(i<text.length){
+el.innerHTML+=text.charAt(i);
+i++;
+setTimeout(typing,speed);
+}else{
+document.getElementById("typingSound").pause();
+}
+}
+typing();
+}
+
+function showSection(id){
+document.querySelectorAll('.section').forEach(sec=>sec.style.display='none');
+document.getElementById(id).style.display='flex';
+typeWriter(id+"Text",texts[id],65);
+}
+
+/* INTRO */
+const introLines=["> Detectando universo..."," > Localizando 192.168.0.1..."," > Conexión cósmica establecida..."];
+let introIndex=0;
+function introType(){
+if(introIndex<introLines.length){
+typeWriter("introText",introLines[introIndex],70);
+introIndex++;
+setTimeout(introType,3500);
+}else{
+setTimeout(()=>{
+document.getElementById("intro").style.display="none";
+showSection('inicio');
+},1500);
+}
+}
+introType();
+
+/* GALAXY */
+const canvas=document.getElementById("galaxy");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+let stars=[];
+for(let s=0;s<400;s++){
+stars.push({x:Math.random()*canvas.width-canvas.width/2,y:Math.random()*canvas.height-canvas.height/2,z:Math.random()*canvas.width});
+}
+function animate(){
+ctx.fillStyle="black";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle="#3399ff";
+stars.forEach(star=>{
+star.z-=2;
+if(star.z<=0) star.z=canvas.width;
+let k=128/star.z;
+let px=star.x*k+canvas.width/2;
+let py=star.y*k+canvas.height/2;
+if(px>=0&&px<=canvas.width&&py>=0&&py<=canvas.height){
+ctx.fillRect(px,py,2,2);
+}
+});
+requestAnimationFrame(animate);
+}
+animate();
+
+/* BUTTON LOGIC */
+let noScale=1;
+function shrinkNo(){
+noScale-=0.2;
+if(noScale>0){
+document.getElementById("no").style.transform="scale("+noScale+")";
+}else{
+document.getElementById("no").style.display="none";
+}
+}
+
+function accepted(){
+document.getElementById("overlay1").style.display="flex";
+setTimeout(()=>{
+document.getElementById("overlay1").style.display="none";
+document.getElementById("overlay2").style.display="flex";
+},2500);
+setTimeout(()=>{
+document.getElementById("overlay2").style.display="none";
+document.getElementById("overlay3").style.display="flex";
+},5000);
+}
+
+function reiniciarRed(){
+document.getElementById("overlay3").style.display="none";
+document.getElementById("overlayFinal").style.display="flex";
+document.getElementById("finalMessage").innerText="Reiniciando conexión...";
+setTimeout(()=>{
+document.getElementById("overlayFinal").style.display="none";
+document.getElementById("intro").style.display="flex";
+introIndex=0;
+document.getElementById("introText").innerHTML="";
+introType();
+},2500);
+}
+
+function permanecerAqui(){
+document.getElementById("overlay3").style.display="none";
+document.getElementById("overlayFinal").style.display="flex";
+document.getElementById("finalMessage").innerText="Conexión activa.\nSin fecha de caducidad.";
+}
+
+</script>
+
+</body>
+</html>
